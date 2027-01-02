@@ -1930,10 +1930,11 @@ KeyboardPanel {
 
                                         Repeater {
                                             id: messageRepeater
-                                            model: root.conversationMessages()
+                                            model: ChatMessageModel { messages: root.conversationMessages() }
                                             delegate: Item {
                                                 id: messageDelegate
-                                                required property var modelData
+                                                required property var messageRow
+                                                readonly property var modelData: messageRow
                                                 readonly property string messageKey: String(modelData.id || (modelData.timestamp + ":" + modelData.public_key + ":" + modelData.text))
                                                 readonly property bool searchTarget: String(modelData.id || "") === root.searchTargetMessageId
                                                 width: messageColumn.width
@@ -1964,7 +1965,15 @@ KeyboardPanel {
                                                             font.pixelSize: Style.font.caption
                                                             elide: Text.ElideRight
                                                         }
-                                                        PlainText { id: messageText; width: parent.width; text: modelData.text || ""; visible: text !== ""; color: messageDelegate.searchTarget ? root.onTertiaryContainer : (modelData.incoming ? root.ink : root.onAccentContainer); font.family: root.uiFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.WordWrap }
+                                                        ChatMessageText {
+                                                            id: messageText
+                                                            width: parent.width
+                                                            text: modelData.text || ""
+                                                            visible: text !== ""
+                                                            color: messageDelegate.searchTarget ? root.onTertiaryContainer : (modelData.incoming ? root.ink : root.onAccentContainer)
+                                                            font.family: root.uiFontFamily
+                                                            font.pixelSize: Style.font.caption
+                                                        }
                                                         PlainText { width: parent.width; visible: !!modelData.edited; text: "Edited"; color: modelData.incoming ? root.mutedInk : root.onAccentContainer; font.family: root.uiFontFamily; font.pixelSize: Style.font.caption }
                                                         PlainText { id: sendStateText; width: parent.width; visible: !!modelData.sendState; text: modelData.sendState === "Sent" ? "Sent · relay" : (modelData.sendState === "Failed · retry" ? "Delivery unconfirmed · retry" : (modelData.sendState || "")); color: modelData.incoming ? root.mutedInk : root.onAccentContainer; font.family: root.uiFontFamily; font.pixelSize: Style.font.caption }
                                                         PlainText { width: parent.width; visible: !!(!modelData.incoming && modelData.read_by && modelData.read_by.length > 0); text: modelData.group_id ? "✓✓ Read by " + modelData.read_by.length : "✓✓ Read"; color: root.onAccentContainer; font.family: root.uiFontFamily; font.pixelSize: Style.font.caption }
@@ -2511,8 +2520,10 @@ KeyboardPanel {
                                     spacing: Style.space(10)
 
                                     Repeater {
-                                        model: root.communityMessageItems
+                                        model: ChatMessageModel { messages: root.communityMessageItems }
                                         Row {
+                                            required property var messageRow
+                                            readonly property var modelData: messageRow
                                             width: parent.width
                                             spacing: Style.space(9)
                                             GlassAvatar { size: Style.space(34); emoji: modelData.avatar || "👾"; online: false }
@@ -2528,7 +2539,15 @@ KeyboardPanel {
                                                     color: modelData.mine ? root.accentContainer : root.panel2
                                                     border.width: 1
                                                     border.color: root.glassLine
-                                                    PlainText { id: circleText; width: parent.width - Style.space(18); anchors.centerIn: parent; text: circleTextMetrics.text; color: modelData.mine ? root.onAccentContainer : root.ink; font.family: root.uiFontFamily; font.pixelSize: Style.font.caption; wrapMode: Text.WordWrap }
+                                                    ChatMessageText {
+                                                        id: circleText
+                                                        width: parent.width - Style.space(18)
+                                                        anchors.centerIn: parent
+                                                        text: circleTextMetrics.text
+                                                        color: modelData.mine ? root.onAccentContainer : root.ink
+                                                        font.family: root.uiFontFamily
+                                                        font.pixelSize: Style.font.caption
+                                                    }
                                                 }
                                             }
                                         }
